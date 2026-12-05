@@ -70,6 +70,12 @@ directly inside it, never nested subdirectories. This output is byte-identical
 to the ZCode/Qwen `zcode-md` shape, so the Agency Agents app renders it
 natively.
 
+## Skills
+
+Grok Build also loads Agent Skills (`~/.grok/skills/agency-<slug>/SKILL.md`).
+That form is generated separately by `--tool grok-skills`; both can be
+installed side by side. See [grok-skills/README.md](../grok-skills/README.md).
+
 ## Notes
 
 - The `grok` binary is installed with `curl -fsSL https://x.ai/cli/install.sh | bash`

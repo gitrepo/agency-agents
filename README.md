@@ -81,6 +81,7 @@ Browse the agents below and copy/adapt the ones you need!
 ./scripts/install.sh --tool vibe
 ./scripts/install.sh --tool dsh
 ./scripts/install.sh --tool grok
+./scripts/install.sh --tool grok-skills
 ```
 
 **Install only the teams you need** (not everyone wants every division):
@@ -747,7 +748,7 @@ The Agency works natively with Claude Code, and ships conversion + install scrip
 - **Osaurus** -- `SKILL.md` skills -> `~/.osaurus/skills/`
 - **[Hermes](integrations/hermes/README.md)** -- lazy-router plugin -> `~/.hermes/plugins/`
 - **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** — `SKILL.md` skills → `~/.dsh/skills/` (user) or `.dsh/skills/` (project)
-- **[Grok Build](https://x.ai/cli)** — `.md` subagents → `~/.grok/agents/` (user) or `.grok/agents/` (project)
+- **[Grok Build](https://x.ai/cli)** — `.md` subagents → `~/.grok/agents/` (user) or `.grok/agents/` (project); `SKILL.md` skills → `~/.grok/skills/` (user) or `.grok/skills/` (project)
 
 ---
 
@@ -1111,7 +1112,15 @@ Verify discovery (lists config, `AGENTS.md`, skills, plugins, hooks, MCP and sub
 grok inspect
 ```
 
-See [integrations/grok/README.md](integrations/grok/README.md) for details.
+**Skills form** — the same agents as `SKILL.md` skills in `~/.grok/skills/agency-<slug>/` (Grok scans that tree recursively; project scope via `GROK_SKILLS_DIR=.grok/skills`). Both forms can be installed together:
+
+```bash
+./scripts/convert.sh --tool grok-skills
+./scripts/install.sh --tool grok-skills
+```
+
+See [integrations/grok/README.md](integrations/grok/README.md) and
+[integrations/grok-skills/README.md](integrations/grok-skills/README.md) for details.
 </details>
 
 ---

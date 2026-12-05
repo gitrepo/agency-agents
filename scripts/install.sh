@@ -29,6 +29,7 @@
 #   vibe         -- Copy agents and prompts to ~/.vibe/agents/ and ~/.vibe/prompts/
 #   dsh          -- Copy skills to ~/.dsh/skills/ (user-wide) or .dsh/skills/ (project)
 #   grok         -- Copy subagents to ~/.grok/agents/ (user) or .grok/agents/ (project)
+#   grok-skills  -- Copy skills to ~/.grok/skills/ (user) or .grok/skills/ (project)
 #   all          -- Install for all detected tools (default)
 #
 # Selection (compose freely; empty = everything):
@@ -55,7 +56,8 @@
 # Env: CLAUDE_CONFIG_DIR, COPILOT_AGENT_DIR, CURSOR_RULES_DIR, GEMINI_AGENTS_DIR,
 #      OPENCODE_AGENTS_DIR, OPENCLAW_DIR, QWEN_AGENTS_DIR, ZCODE_AGENTS_DIR,
 #      CODEX_AGENTS_DIR, OSAURUS_SKILLS_DIR, HERMES_HOME, HERMES_PLUGIN_DIR,
-#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR, GROK_HOME, GROK_AGENTS_DIR
+#      VIBE_HOME, DSH_HOME, DSH_SKILLS_DIR, GROK_HOME, GROK_AGENTS_DIR,
+#      GROK_SKILLS_DIR
 #      override default install paths (checked before hardcoded defaults).
 #
 # --- USAGE-END ---  (sentinel for usage(); do not remove)
@@ -134,7 +136,7 @@ INTEGRATIONS="$REPO_ROOT/integrations"
 # shellcheck source=lib.sh
 . "$SCRIPT_DIR/lib.sh"
 
-ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh grok)
+ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor aider windsurf qwen zcode kimi codex osaurus hermes vibe dsh grok grok-skills)
 
 # The division set is derived from divisions.json (the single source of truth)
 # so the installer can never drift from the catalog — a hardcoded copy silently
@@ -360,7 +362,7 @@ path_collision_group() {
   case "$1" in
     claude-code|copilot|gemini-cli|opencode|qwen|zcode)
                                      printf 'agent-md' ;;       # <slug>.md, or the source's name
-    antigravity|osaurus|dsh)         printf 'agency-skill' ;;   # agency-<slug>/SKILL.md
+    antigravity|osaurus|dsh|grok-skills) printf 'agency-skill' ;;   # agency-<slug>/SKILL.md
     *)                               printf '' ;;
   esac
 }
@@ -401,6 +403,7 @@ resolve_dest() {
     vibe)        var="VIBE_HOME" ;;
     dsh)         var="DSH_SKILLS_DIR" ;;
     grok)        var="GROK_AGENTS_DIR" ;;
+    grok-skills) var="GROK_SKILLS_DIR" ;;
   esac
   if [[ -n "$var" && -n "${!var:-}" ]]; then
     if [[ "$tool" == "claude-code" ]]; then
@@ -429,7 +432,7 @@ resolve_tool_path() {
     kimi) bin="kimi" ;; codex) bin="codex" ;; antigravity) bin="" ;;
     osaurus) bin="osaurus" ;; hermes) bin="hermes" ;; vibe) bin="vibe" ;;
     dsh) bin="dsh" ;;
-    grok) bin="grok" ;;
+    grok) bin="grok" ;; grok-skills) bin="grok" ;;
   esac
   [[ -n "$bin" ]] && command -v "$bin" 2>/dev/null
 }
@@ -571,6 +574,7 @@ is_detected() {
     vibe)        detect_vibe        ;;
     dsh)         detect_dsh         ;;
     grok)        detect_grok        ;;
+    grok-skills) detect_grok        ;;
     *)           return 1 ;;
   esac
 }
@@ -596,6 +600,7 @@ tool_label() {
     vibe)        printf "%-14s  %s" "Mistral Vibe" "(~/.vibe/agents)"        ;;
     dsh)         printf "%-14s  %s" "DeepSeek Harness" "(~/.dsh/skills)"     ;;
     grok)        printf "%-14s  %s" "Grok Build"   "(~/.grok/agents)"       ;;
+    grok-skills) printf "%-14s  %s" "Grok Skills"  "(~/.grok/skills)"       ;;
   esac
 }
 
@@ -719,7 +724,7 @@ tool_simple_name() {
     claude-code) echo "Claude Code";; copilot) echo "Copilot";; antigravity) echo "Antigravity";;
     gemini-cli) echo "Gemini CLI";; opencode) echo "OpenCode";; openclaw) echo "OpenClaw";;
     cursor) echo "Cursor";; aider) echo "Aider";; windsurf) echo "Windsurf";;
-    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; grok) echo "Grok Build";; *) echo "$1";;
+    qwen) echo "Qwen Code";; zcode) echo "ZCode";; kimi) echo "Kimi Code";; codex) echo "Codex";; osaurus) echo "Osaurus";; dsh) echo "DeepSeek Harness";; grok) echo "Grok Build";; grok-skills) echo "Grok Build Skills";; *) echo "$1";;
   esac
 }
 
@@ -978,6 +983,27 @@ install_grok() {
   warn "Grok Build: set GROK_AGENTS_DIR=.grok/agents (in a project) to install there instead."
   if command -v grok >/dev/null 2>&1; then
     warn "Grok Build: run 'grok inspect' to confirm the subagents are discovered."
+  fi
+}
+
+install_grok_skills() {
+  local src="$INTEGRATIONS/grok-skills"
+  local dest; dest="$(resolve_dest grok-skills "${GROK_HOME:-${HOME}/.grok}/skills")"
+  local count=0
+  [[ -d "$src" ]] || { err "integrations/grok-skills missing. Run convert.sh first."; return 1; }
+  mkdir -p "$dest"
+  local d
+  while IFS= read -r -d '' d; do
+    local name; name="$(basename "$d")"
+    slug_allowed "$name" || continue
+    mkdir -p "$dest/$name"
+    install_file "$d/SKILL.md" "$dest/$name/SKILL.md"
+    incr count
+  done < <(find "$src" -mindepth 1 -maxdepth 1 -type d -print0)
+  ok "Grok Build skills: $count skills -> $dest"
+  warn "Grok Build skills: set GROK_SKILLS_DIR=.grok/skills (in a project) to install there instead."
+  if command -v grok >/dev/null 2>&1; then
+    warn "Grok Build skills: run 'grok inspect' to confirm the skills are discovered."
   fi
 }
 
@@ -1588,6 +1614,7 @@ install_tool() {
     vibe)        install_vibe        ;;
     dsh)         install_dsh         ;;
     grok)        install_grok        ;;
+    grok-skills) install_grok_skills ;;
   esac
 }
 

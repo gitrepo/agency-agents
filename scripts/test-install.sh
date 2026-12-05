@@ -315,6 +315,35 @@ assert_eq 0 "$RUN_STATUS" "GROK_AGENTS_DIR install exits 0"
   && pass "GROK_AGENTS_DIR leaves GROK_HOME unused" \
   || fail "GROK_AGENTS_DIR leaves GROK_HOME unused"
 
+# Grok Build also loads Agent Skills from ~/.grok/skills/<name>/SKILL.md.
+# GROK_SKILLS_DIR overrides GROK_HOME for that tree, and the skill name has to
+# match its directory (agency-<slug> in both places).
+home="$(sandbox grok-skills-home)"
+grok_home="$home/custom-grok"
+RUN_OUT="$(HOME="$home" GROK_HOME="$grok_home" "$INSTALL" --no-interactive \
+  --tool grok-skills --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "GROK_HOME grok-skills install exits 0"
+[[ -f "$grok_home/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "GROK_HOME installs skills into \$GROK_HOME/skills" \
+  || fail "GROK_HOME installs skills into \$GROK_HOME/skills"
+grep -q "^name: 'agency-$FIRST_ENG_SLUG'" \
+  "$grok_home/skills/agency-$FIRST_ENG_SLUG/SKILL.md" 2>/dev/null \
+  && pass "Grok skill name matches its directory" \
+  || fail "Grok skill name matches its directory"
+
+home="$(sandbox grok-skills-dir)"
+grok_home="$home/custom-grok"
+grok_skills="$home/project/.grok/skills"
+RUN_OUT="$(HOME="$home" GROK_HOME="$grok_home" GROK_SKILLS_DIR="$grok_skills" "$INSTALL" \
+  --no-interactive --no-convert --tool grok-skills --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "GROK_SKILLS_DIR install exits 0"
+[[ -f "$grok_skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "GROK_SKILLS_DIR overrides GROK_HOME" \
+  || fail "GROK_SKILLS_DIR overrides GROK_HOME"
+[[ ! -e "$grok_home/skills/agency-$FIRST_ENG_SLUG/SKILL.md" ]] \
+  && pass "GROK_SKILLS_DIR leaves GROK_HOME unused" \
+  || fail "GROK_SKILLS_DIR leaves GROK_HOME unused"
+
 # ---------------------------------------------------------------------------
 # 4. Paths with spaces (regression: word-splitting in the install loop)
 # ---------------------------------------------------------------------------

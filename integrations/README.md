@@ -22,6 +22,7 @@ supported agentic coding tools.
 - **[Hermes](hermes/README.md)** -- lazy-router plugin generated in `hermes/`
 - **[DeepSeek Harness](#deepseek-harness)** — `SKILL.md` skills in `dsh/`, installed to `~/.dsh/skills/`
 - **[Grok Build](#grok-build)** — `.md` subagents in `grok/agents/`, installed to `~/.grok/agents/`
+- **[Grok Build Skills](#grok-build-skills)** — `SKILL.md` skills in `grok-skills/agency-<slug>/`, installed to `~/.grok/skills/`
 
 ## Quick Install
 
@@ -299,3 +300,19 @@ from your project root with `GROK_AGENTS_DIR=.grok/agents`.
 
 Verify Grok Build discovers them with `grok inspect`. See
 [grok/README.md](grok/README.md) for details.
+
+## Grok Build Skills
+
+Grok Build also loads Agent Skills: one directory per skill under
+`~/.grok/skills/` (override with `GROK_HOME`), each holding a `SKILL.md` with
+`name` and `description` frontmatter. Grok scans that tree recursively, so the
+skill form coexists with the flat subagent files. For project scope, run the
+installer from your project root with `GROK_SKILLS_DIR=.grok/skills`.
+
+```bash
+./scripts/convert.sh --tool grok-skills
+./scripts/install.sh --tool grok-skills
+```
+
+Verify with `grok inspect`. See
+[grok-skills/README.md](grok-skills/README.md) for details.
