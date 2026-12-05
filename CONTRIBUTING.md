@@ -66,7 +66,7 @@ Found a way to make an agent better? Contributions welcome:
 
 Used these agents successfully? Share your story:
 
-- Post in [GitHub Discussions](https://github.com/msitarzewski/agency-agents/discussions)
+- Post in [GitHub Discussions](https://github.com/gitrepo/agency-agents/discussions)
 - Add a case study to the README
 - Write a blog post and link it
 - Create a video tutorial
@@ -235,7 +235,7 @@ quickstart guide wearing an agent costume does not.
 
 ### Adding a Tool Integration
 
-Want agency-agents to install into a new tool (a CLI, editor, or agent runtime)? First, **[open a Discussion](https://github.com/msitarzewski/agency-agents/discussions)** — new integration platforms are a "discuss first" change (see the PR Process below). Once there's alignment, a clean integration is small — usually **~5 files, never the converted output itself.** The just-merged Mistral Vibe integration is a good worked example to copy.
+Want agency-agents to install into a new tool (a CLI, editor, or agent runtime)? First, **[open a Discussion](https://github.com/gitrepo/agency-agents/discussions)** — new integration platforms are a "discuss first" change (see the PR Process below). Once there's alignment, a clean integration is small — usually **~5 files, never the converted output itself.** The just-merged Mistral Vibe integration is a good worked example to copy.
 
 `tools.json` at the repo root is the single source of truth for the tool set, and `scripts/check-tools.sh` (CI) fails the build if any of the pieces below disagree. Run it — it names every place that must match.
 
@@ -305,7 +305,7 @@ For anything beyond that, here's how we keep things smooth:
 - Changes that touch many files across the repo
 - New integration formats or platforms
 
-We love ambitious ideas — a [Discussion](https://github.com/msitarzewski/agency-agents/discussions) just gives the community a chance to align on approach before code gets written. It saves everyone time, especially yours.
+We love ambitious ideas — a [Discussion](https://github.com/gitrepo/agency-agents/discussions) just gives the community a chance to align on approach before code gets written. It saves everyone time, especially yours.
 
 #### Things we'll always close
 - **Committed build output**: Generated files (`_site/`, compiled assets, converted agent files) should never be checked in. Users run `convert.sh` locally; its output is gitignored. When adding a new tool, adding that `.gitignore` rule is your step — see [Adding a Tool Integration](#adding-a-tool-integration).
@@ -430,10 +430,10 @@ Contributors who make significant contributions will be:
 
 ## 🤔 Questions?
 
-- **General Questions**: [GitHub Discussions](https://github.com/msitarzewski/agency-agents/discussions)
-- **Bug Reports**: [GitHub Issues](https://github.com/msitarzewski/agency-agents/issues)
-- **Feature Requests**: [GitHub Issues](https://github.com/msitarzewski/agency-agents/issues)
-- **Community Chat**: [Join our discussions](https://github.com/msitarzewski/agency-agents/discussions)
+- **General Questions**: [GitHub Discussions](https://github.com/gitrepo/agency-agents/discussions)
+- **Bug Reports**: [GitHub Issues](https://github.com/gitrepo/agency-agents/issues)
+- **Feature Requests**: [GitHub Issues](https://github.com/gitrepo/agency-agents/issues)
+- **Community Chat**: [Join our discussions](https://github.com/gitrepo/agency-agents/discussions)
 
 ---
 
@@ -473,7 +473,7 @@ Your contributions make The Agency better for everyone. Whether you're:
 
 **Questions? Ideas? Feedback?**
 
-[Open an Issue](https://github.com/msitarzewski/agency-agents/issues) • [Start a Discussion](https://github.com/msitarzewski/agency-agents/discussions) • [Submit a PR](https://github.com/msitarzewski/agency-agents/pulls)
+[Open an Issue](https://github.com/gitrepo/agency-agents/issues) • [Start a Discussion](https://github.com/gitrepo/agency-agents/discussions) • [Submit a PR](https://github.com/gitrepo/agency-agents/pulls)
 
 Made with ❤️ by the community
 
