@@ -21,6 +21,7 @@ supported agentic coding tools.
 - **Osaurus** -- `SKILL.md` skills generated in `osaurus/`
 - **[Hermes](hermes/README.md)** -- lazy-router plugin generated in `hermes/`
 - **[DeepSeek Harness](#deepseek-harness)** — `SKILL.md` skills in `dsh/`, installed to `~/.dsh/skills/`
+- **[Grok Build](#grok-build)** — `.md` subagents in `grok/agents/`, installed to `~/.grok/agents/`
 
 ## Quick Install
 
@@ -281,3 +282,20 @@ project-scoped skills, run the installer from your project root with
 ```
 
 See [dsh/README.md](dsh/README.md) for details.
+
+---
+
+## Grok Build
+
+Each agent becomes a Grok Build (xAI `grok` CLI) subagent — a Markdown file
+with `name` and `description` frontmatter — installed to `~/.grok/agents/`
+(override with `GROK_HOME`). For project-scoped subagents, run the installer
+from your project root with `GROK_AGENTS_DIR=.grok/agents`.
+
+```bash
+./scripts/convert.sh --tool grok
+./scripts/install.sh --tool grok
+```
+
+Verify Grok Build discovers them with `grok inspect`. See
+[grok/README.md](grok/README.md) for details.

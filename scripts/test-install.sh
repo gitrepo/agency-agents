@@ -275,6 +275,46 @@ assert_eq 0 "$RUN_STATUS" "DSH_SKILLS_DIR install exits 0"
   && pass "DSH_SKILLS_DIR leaves DSH_HOME unused" \
   || fail "DSH_SKILLS_DIR leaves DSH_HOME unused"
 
+# Grok Build reads subagents from ~/.grok/agents/ (flat, <slug>.md). GROK_HOME
+# is its official config root and GROK_AGENTS_DIR is the more specific
+# destination override, so it wins when both are set.
+home="$(sandbox grok-home)"
+grok_home="$home/custom-grok"
+RUN_OUT="$(HOME="$home" GROK_HOME="$grok_home" "$INSTALL" --no-interactive \
+  --tool grok --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "GROK_HOME install exits 0"
+[[ -f "$grok_home/agents/$FIRST_ENG_SLUG.md" ]] \
+  && pass "GROK_HOME installs subagents into \$GROK_HOME/agents" \
+  || fail "GROK_HOME installs subagents into \$GROK_HOME/agents"
+grep -q '^name: ' "$grok_home/agents/$FIRST_ENG_SLUG.md" 2>/dev/null \
+  && grep -q '^description: ' "$grok_home/agents/$FIRST_ENG_SLUG.md" 2>/dev/null \
+  && pass "Grok subagent declares name and description frontmatter" \
+  || fail "Grok subagent declares name and description frontmatter"
+
+home="$(sandbox grok-detect)"
+grok_home="$home/custom-grok"
+mkdir -p "$grok_home"
+RUN_OUT="$(HOME="$home" GROK_HOME="$grok_home" "$INSTALL" --no-interactive --dry-run 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "custom GROK_HOME detection exits 0"
+tools_line="$(printf '%s\n' "$RUN_OUT" | awk '/^  Tools:/ { print; exit }')"
+case " $tools_line " in
+  *" grok "*) pass "custom GROK_HOME is detected without a grok binary" ;;
+  *) fail "custom GROK_HOME is detected without a grok binary" ;;
+esac
+
+home="$(sandbox grok-agents-dir)"
+grok_home="$home/custom-grok"
+grok_agents="$home/project/.grok/agents"
+RUN_OUT="$(HOME="$home" GROK_HOME="$grok_home" GROK_AGENTS_DIR="$grok_agents" "$INSTALL" \
+  --no-interactive --no-convert --tool grok --agent "$FIRST_ENG_SLUG" 2>&1)"; RUN_STATUS=$?
+assert_eq 0 "$RUN_STATUS" "GROK_AGENTS_DIR install exits 0"
+[[ -f "$grok_agents/$FIRST_ENG_SLUG.md" ]] \
+  && pass "GROK_AGENTS_DIR overrides GROK_HOME" \
+  || fail "GROK_AGENTS_DIR overrides GROK_HOME"
+[[ ! -e "$grok_home/agents/$FIRST_ENG_SLUG.md" ]] \
+  && pass "GROK_AGENTS_DIR leaves GROK_HOME unused" \
+  || fail "GROK_AGENTS_DIR leaves GROK_HOME unused"
+
 # ---------------------------------------------------------------------------
 # 4. Paths with spaces (regression: word-splitting in the install loop)
 # ---------------------------------------------------------------------------
